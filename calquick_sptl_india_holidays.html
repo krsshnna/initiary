@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CalQuick — SPTL India Holidays | Kerala Package & AI Itinerary Builder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            kerala: {
+              emerald: '#065f46',
+              emeraldDark: '#044734',
+              emeraldLight: '#10b981',
+              gold: '#c69320',
+              goldLight: '#f3e5ab',
+              cream: '#fdfbf7',
+              wood: '#3e2723',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar for clean UI */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.7);
+    }
+
+    /* Print-specific rules for clean PDF export */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm 14mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-area-wrapper {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      #itinerary-document {
+        background: #ffffff !important;
+        color: #1f2937 !important;
+        box-shadow: none !important;
+        border: 1px solid #e5e7eb !important;
+        border-radius: 12px !important;
+        overflow: visible !important;
+      }
+      .print-break-inside-avoid {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      /* Force light mode styles inside PDF preview during print even if dark mode is active */
+      #itinerary-document * {
+        border-color: #e5e7eb;
+      }
+    }
+  </style>
+</head>
+<body class="bg-kerala-cream text-stone-800 dark:bg-stone-950 dark:text-stone-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Toast Notification Banner (No alert() used) -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="no-print sticky top-0 z-30 bg-white/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-amber-200/60 dark:border-stone-800 shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-kerala-emerald to-emerald-800 text-amber-300 flex items-center justify-center shadow-md border border-amber-400/40">
+          <!-- Palm / Boat SVG Icon -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17c3 2 6 2 9 0s6-2 9 0M5 14h14l-1.5 3h-11L5 14zm7-10v10m0-10c-2.5 0-4.5 1.5-5 4m5-4c2.5 0 4.5 1.5 5 4m-5-1c-2 0-3.5 1-4 3m4-3c2 0 3.5 1 4 3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-serif font-bold text-lg sm:text-xl tracking-tight text-kerala-emerald dark:text-emerald-400">CalQuick</h1>
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-300 border border-amber-300/60 dark:border-amber-700/50">SPTL India Holidays</span>
+          </div>
+          <p class="text-xs text-stone-500 dark:text-stone-400 hidden sm:block">Kerala Package Estimator, AI Itinerary Editor & Instant PDF Studio</p>
+        </div>
+      </div>
+
+      <!-- Mobile Tab Switcher -->
+      <div class="flex lg:hidden bg-stone-100 dark:bg-stone-800 p-1 rounded-xl border border-stone-200 dark:border-stone-700 w-full sm:w-auto order-3 sm:order-2">
+        <button onclick="switchMobileTab('calc')" id="tab-btn-calc" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-stone-700 text-kerala-emerald dark:text-emerald-300 shadow-sm transition">Calculator</button>
+        <button onclick="switchMobileTab('ai')" id="tab-btn-ai" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 dark:text-stone-300 transition flex items-center justify-center gap-1">
+          <span>✨ AI Editor</span>
+        </button>
+        <button onclick="switchMobileTab('pdf')" id="tab-btn-pdf" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 dark:text-stone-300 transition">PDF Preview</button>
+      </div>
+
+      <!-- Top Action Controls -->
+      <div class="flex items-center gap-2 order-2 sm:order-3">
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="p-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-amber-300 border border-stone-200 dark:border-stone-700 transition">
+          <svg id="sun-icon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <svg id="moon-icon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+        </button>
+
+        <!-- Copy WhatsApp Quote -->
+        <button onclick="copyWhatsAppQuote()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-kerala-emerald dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+          <span class="hidden sm:inline">WhatsApp Quote</span>
+        </button>
+
+        <!-- Print / Save PDF -->
+        <button onclick="printPDF()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-kerala-emerald to-emerald-700 hover:from-emerald-800 hover:to-emerald-700 text-white shadow-md shadow-emerald-900/20 text-xs font-semibold flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+          </svg>
+          <span>Download / Print PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 3-Column Collaborative Workspace -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- COLUMN 1: Kerala Tour Package Calculator (4 cols on desktop) -->
+    <section id="panel-calc" class="no-print lg:col-span-4 space-y-4">
+      
+      <!-- Guest & Package Details Card -->
+      <div class="bg-white dark:bg-stone-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-amber-200/60 dark:border-stone-800">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-kerala-emerald dark:text-emerald-400 flex items-center gap-2">
+            <span>🌴</span> Package & Guest Setup
+          </h2>
+          <button onclick="resetAll()" class="text-xs text-stone-400 hover:text-rose-600 dark:hover:text-rose-400 font-medium transition">Reset All</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+          <div>
+            <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Guest / Client Name</label>
+            <input type="text" id="guest-name" value="Mr. Sharma & Family" oninput="updateStateAndRender()" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-kerala-emerald" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Travel Month / Dates</label>
+            <input type="text" id="travel-dates" value="15 Dec – 20 Dec 2026" oninput="updateStateAndRender()" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-kerala-emerald" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Adults / Pax</label>
+            <input type="number" id="pax-count" min="1" max="50" value="4" oninput="updateStateAndRender()" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-kerala-emerald" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Rooms</label>
+            <input type="number" id="room-count" min="1" max="25" value="2" oninput="updateStateAndRender()" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-kerala-emerald" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Extra Person</label>
+            <input type="number" id="extra-person" min="0" max="25" value="0" oninput="updateStateAndRender()" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-kerala-emerald" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Destination Nights & Route Order Card -->
+      <div class="bg-white dark:bg-stone-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-amber-200/60 dark:border-stone-800">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-kerala-emerald dark:text-emerald-400 flex items-center gap-2">
+            <span>🗺️</span> Destinations & Nights
+          </h2>
+          <span id="duration-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-300">5 Nights / 6 Days</span>
+        </div>
+        <p class="text-xs text-stone-500 dark:text-stone-400 mb-3">Adjust nights per stop or reorder your route sequence.</p>
+
+        <div id="destinations-list" class="space-y-2">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Rates, Cab & Add-ons Card -->
+      <div class="bg-white dark:bg-stone-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-amber-200/60 dark:border-stone-800 space-y-4">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-kerala-emerald dark:text-emerald-400 flex items-center gap-2">
+          <span>🚕</span> Rates, Cab & Pricing
+        </h2>
+
+        <!-- Editable Default Rates -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-medium text-stone-600 dark:text-stone-400 mb-1">Hotel / Night (₹)</label>
+            <input type="number" id="rate-hotel" min="0" step="100" value="2400" oninput="updateStateAndRender()" class="w-full px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-stone-600 dark:text-stone-400 mb-1">Houseboat (₹)</label>
+            <input type="number" id="rate-houseboat" min="0" step="100" value="5500" oninput="updateStateAndRender()" class="w-full px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-stone-600 dark:text-stone-400 mb-1">Extra Pax (₹)</label>
+            <input type="number" id="rate-extra" min="0" step="50" value="750" oninput="updateStateAndRender()" class="w-full px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-semibold" />
+          </div>
+        </div>
+
+        <!-- Cab Selection -->
+        <div>
+          <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Cab Tier / Vehicle Selection</label>
+          <select id="cab-tier" onchange="handleCabTierChange()" class="w-full px-3 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-kerala-emerald">
+            <option value="dzire_alleppey">Swift Dzire — Through Alleppey (₹10,000)</option>
+            <option value="dzire_varkala">Swift Dzire — Up to Varkala (₹13,000)</option>
+            <option value="dzire_trivandrum">Swift Dzire — Up to Kollam / Trivandrum (₹17,000)</option>
+            <option value="ertiga_alleppey">Maruti Ertiga — Through Alleppey (₹13,000)</option>
+            <option value="ertiga_varkala">Maruti Ertiga — Up to Varkala (₹16,000)</option>
+            <option value="ertiga_trivandrum">Maruti Ertiga — Up to Kollam / Trivandrum (₹20,000)</option>
+            <option value="custom">Custom Cab Rate Override</option>
+          </select>
+          <div id="custom-cab-wrapper" class="mt-2 hidden">
+            <label class="block text-xs text-stone-500 mb-1">Custom Cab Total (₹)</label>
+            <input type="number" id="custom-cab-amount" value="12000" min="0" step="500" oninput="updateStateAndRender()" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-semibold" />
+          </div>
+        </div>
+
+        <!-- Sightseeing & Markup -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Sightseeing / Tickets (₹)</label>
+            <input type="number" id="sightseeing-cost" min="0" step="100" value="0" oninput="updateStateAndRender()" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">Agency Markup</label>
+            <div class="flex rounded-xl overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800">
+              <input type="number" id="markup-value" min="0" value="2500" oninput="updateStateAndRender()" class="w-full px-2.5 py-2 bg-transparent text-sm font-semibold focus:outline-none" />
+              <select id="markup-type" onchange="updateStateAndRender()" class="px-2 bg-stone-200/70 dark:bg-stone-700 text-xs font-bold focus:outline-none">
+                <option value="fixed">₹</option>
+                <option value="percent">%</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Add-ons / Discounts List -->
+        <div class="pt-2 border-t border-stone-200 dark:border-stone-800">
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-semibold text-stone-700 dark:text-stone-300">Add-ons & Discounts (Editable or via AI)</label>
+            <button onclick="addManualAddon()" class="text-xs font-semibold text-kerala-emerald dark:text-emerald-400 hover:underline">+ Add Item</button>
+          </div>
+          <div id="addons-list" class="space-y-2">
+            <!-- Dynamic add-ons -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Price Summary Card -->
+      <div class="bg-gradient-to-br from-kerala-emerald to-emerald-900 text-white rounded-2xl p-5 shadow-lg border border-amber-400/30">
+        <div class="flex items-center justify-between border-b border-emerald-700/80 pb-3 mb-3">
+          <div>
+            <p class="text-xs uppercase tracking-wider text-emerald-200 font-semibold">Total Package Quote</p>
+            <p id="summary-duration-sub" class="text-xs text-emerald-100/80">5 Nights / 6 Days • 2 Rooms • 4 Pax</p>
+          </div>
+          <div class="text-right">
+            <div id="total-package-price" class="text-2xl sm:text-3xl font-bold text-amber-300">₹38,500</div>
+            <div id="per-person-price" class="text-xs text-emerald-100">₹9,625 / person</div>
+          </div>
+        </div>
+        <div id="cost-breakdown-mini" class="space-y-1 text-xs text-emerald-100/90">
+          <!-- Mini breakdown lines -->
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUMN 2: AI Chatbot Assistant ("Additional Information & Quick PDF Edits") (3 cols on desktop) -->
+    <section id="panel-ai" class="no-print hidden lg:flex lg:col-span-3 flex-col bg-white dark:bg-stone-900 rounded-2xl shadow-sm border border-amber-300/70 dark:border-stone-800 overflow-hidden lg:sticky lg:top-20 lg:h-[calc(100vh-6.5rem)]">
+      <!-- AI Header -->
+      <div class="p-4 bg-gradient-to-r from-amber-50 via-emerald-50/60 to-amber-50 dark:from-stone-800 dark:via-emerald-950/30 dark:to-stone-800 border-b border-amber-200/70 dark:border-stone-700">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-kerala-emerald text-amber-300 flex items-center justify-center text-base shadow-sm">✨</span>
+            <div>
+              <h2 class="text-sm font-bold text-stone-900 dark:text-stone-100">AI Itinerary & PDF Assistant</h2>
+              <p class="text-[11px] text-stone-500 dark:text-stone-400">Type anything to auto-edit the PDF & quote</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300">Gemini AI</span>
+        </div>
+      </div>
+
+      <!-- Quick Prompt Chips -->
+      <div class="px-3 py-2.5 bg-stone-50/80 dark:bg-stone-950/50 border-b border-stone-200/80 dark:border-stone-800">
+        <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Quick AI Actions</p>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="sendQuickPrompt('Add ₹1,500 for candlelight dinner & flower bed decoration in Munnar')" class="text-[11px] px-2.5 py-1 rounded-lg bg-white dark:bg-stone-800 hover:bg-amber-50 dark:hover:bg-stone-700 border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300 transition text-left">+ Candlelight Dinner</button>
+          <button onclick="sendQuickPrompt('Give a ₹1,200 special festive discount on the package')" class="text-[11px] px-2.5 py-1 rounded-lg bg-white dark:bg-stone-800 hover:bg-amber-50 dark:hover:bg-stone-700 border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300 transition text-left">- ₹1,200 Discount</button>
+          <button onclick="sendQuickPrompt('Add a booking note: 50% advance required to confirm hotels & houseboat, balance 7 days before arrival.')" class="text-[11px] px-2.5 py-1 rounded-lg bg-white dark:bg-stone-800 hover:bg-amber-50 dark:hover:bg-stone-700 border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300 transition text-left">+ Booking Policy Note</button>
+          <button onclick="sendQuickPrompt('Make all day-by-day itinerary descriptions sound warm, luxurious, and honeymoon-friendly')" class="text-[11px] px-2.5 py-1 rounded-lg bg-white dark:bg-stone-800 hover:bg-amber-50 dark:hover:bg-stone-700 border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300 transition text-left">✨ Polish Tone</button>
+        </div>
+      </div>
+
+      <!-- Chat Messages Feed -->
+      <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs">
+        <div class="bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 rounded-2xl rounded-tl-sm p-3 text-stone-700 dark:text-stone-200 leading-relaxed">
+          <p class="font-semibold text-kerala-emerald dark:text-emerald-400 mb-1">Namaskaram! 👋</p>
+          <p>Write any instructions or additional information here, and I’ll immediately update your itinerary PDF and package pricing:</p>
+          <ul class="mt-1.5 space-y-1 text-[11px] text-stone-600 dark:text-stone-300 list-disc list-inside">
+            <li><em>"Change Day 2 to Munnar Tea Museum & Mattupetty Dam"</em></li>
+            <li><em>"Add ₹2,000 honeymoon cake & Jeep safari"</em></li>
+            <li><em>"Include complimentary Ayurveda massage in exclusions/inclusions"</em></li>
+            <li><em>"Add flight arrival note: Pick up from Kochi Airport at 9 AM"</em></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- AI Input Box -->
+      <form onsubmit="handleAIChatSubmit(event)" class="p-3 bg-stone-50 dark:bg-stone-950 border-t border-stone-200 dark:border-stone-800">
+        <div class="relative flex items-end gap-2">
+          <textarea id="ai-chat-input" rows="2" placeholder="Write any PDF change, note, discount, or itinerary edit..." onkeydown="handleChatKeydown(event)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700 text-xs focus:outline-none focus:ring-2 focus:ring-kerala-emerald resize-none"></textarea>
+          <button type="submit" id="ai-send-btn" class="p-2.5 rounded-xl bg-kerala-emerald hover:bg-emerald-800 text-white shadow-sm transition shrink-0" title="Send to AI Editor">
+            <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- COLUMN 3: Live Itinerary & Print-Ready PDF Preview (5 cols on desktop) -->
+    <section id="panel-pdf" class="hidden lg:block lg:col-span-5">
+      <!-- Toolbar above PDF Preview -->
+      <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-3 bg-white dark:bg-stone-900 px-4 py-2.5 rounded-2xl border border-stone-200 dark:border-stone-800 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="text-xs font-semibold text-stone-700 dark:text-stone-300">Live Print-Ready PDF Preview</span>
+          <span class="text-[11px] text-stone-400 hidden sm:inline">(Click any text inside to edit directly)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="cursor-pointer text-xs font-medium px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-stone-800 dark:hover:bg-stone-700 text-amber-900 dark:text-amber-300 border border-amber-200 dark:border-stone-700 transition flex items-center gap-1">
+            <span>🖼️ Banner Image</span>
+            <input type="file" accept="image/*" onchange="handleBannerUpload(event)" class="hidden" />
+          </label>
+          <button onclick="promptBannerUrl()" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 transition">URL</button>
+        </div>
+      </div>
+
+      <!-- PRINTABLE PDF DOCUMENT CONTAINER -->
+      <div id="print-area-wrapper">
+        <article id="itinerary-document" class="bg-white text-stone-800 rounded-2xl shadow-lg border border-stone-200 overflow-hidden">
+          
+          <!-- Kasavu Gold Top Accent Bar -->
+          <div class="h-2.5 bg-gradient-to-r from-kerala-emerald via-amber-500 to-kerala-emerald"></div>
+
+          <!-- Hero Banner & Agency Header -->
+          <div class="relative">
+            <div class="h-44 sm:h-52 w-full bg-emerald-950 relative overflow-hidden">
+              <img id="pdf-banner-img" src="https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=1200&q=80" alt="Kerala Backwaters & Munnar Hills" onerror="this.onerror=null;this.src='https://placehold.co/1200x400/065f46/f3e5ab?text=SPTL+India+Holidays+-+Kerala+Tour+Package';" class="w-full h-full object-cover opacity-80" />
+              <div class="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-900/40 to-transparent"></div>
+              
+              <!-- Agency Badge -->
+              <div class="absolute top-4 left-5 right-5 flex items-center justify-between">
+                <div class="bg-white/95 backdrop-blur-sm px-3.5 py-1.5 rounded-xl shadow-md border border-amber-300/60">
+                  <div class="font-serif font-bold text-sm text-kerala-emerald tracking-tight">SPTL INDIA HOLIDAYS</div>
+                  <div class="text-[10px] font-medium text-stone-500 tracking-wider uppercase">Curated Kerala Experiences</div>
+                </div>
+                <div id="pdf-duration-pill" class="bg-amber-400 text-stone-950 font-bold text-xs px-3 py-1.5 rounded-xl shadow-md">
+                  5 Nights / 6 Days
+                </div>
+              </div>
+
+              <!-- Editable Package Title & Subtitle -->
+              <div class="absolute bottom-4 left-5 right-5 text-white">
+                <h2 id="pdf-package-title" contenteditable="true" onblur="syncEditableField('packageTitle', this.innerText)" class="font-serif text-xl sm:text-2xl font-bold leading-snug outline-none focus:bg-white/10 rounded px-1 -mx-1">Enchanting Kerala: Hills, Spice & Backwaters</h2>
+                <p id="pdf-package-subtitle" contenteditable="true" onblur="syncEditableField('packageSubtitle', this.innerText)" class="text-xs sm:text-sm text-amber-200/95 mt-0.5 outline-none focus:bg-white/10 rounded px-1 -mx-1">Prepared exclusively for Mr. Sharma & Family • 15 Dec – 20 Dec 2026</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Trip Snapshot Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 px-5 py-3.5 bg-amber-50/70 border-b border-amber-200/70 text-xs">
+            <div>
+              <span class="text-[10px] uppercase tracking-wider text-stone-500 block font-semibold">Prepared For</span>
+              <span id="pdf-meta-guest" class="font-bold text-stone-800">Mr. Sharma & Family</span>
+            </div>
+            <div>
+              <span class="text-[10px] uppercase tracking-wider text-stone-500 block font-semibold">Travel Dates</span>
+              <span id="pdf-meta-dates" class="font-bold text-stone-800">15 Dec – 20 Dec 2026</span>
+            </div>
+            <div>
+              <span class="text-[10px] uppercase tracking-wider text-stone-500 block font-semibold">Group & Stay</span>
+              <span id="pdf-meta-pax" class="font-bold text-stone-800">4 Pax • 2 Rooms</span>
+            </div>
+            <div>
+              <span class="text-[10px] uppercase tracking-wider text-stone-500 block font-semibold">Private Vehicle</span>
+              <span id="pdf-meta-cab" class="font-bold text-kerala-emerald">Swift Dzire AC</span>
+            </div>
+          </div>
+
+          <!-- Main Document Body -->
+          <div class="p-5 sm:p-6 space-y-6">
+            
+            <!-- Day-by-Day Itinerary Section -->
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-serif text-base font-bold text-kerala-emerald flex items-center gap-2">
+                  <span class="w-1.5 h-5 rounded-full bg-amber-500 inline-block"></span>
+                  Day-by-Day Tour Itinerary
+                </h3>
+                <button onclick="addCustomDay()" class="no-print text-xs font-semibold text-kerala-emerald hover:underline">+ Add Day</button>
+              </div>
+
+              <div id="pdf-itinerary-days" class="space-y-3">
+                <!-- Day cards populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Package Price & Cost Summary Box -->
+            <div class="print-break-inside-avoid rounded-2xl bg-gradient-to-br from-emerald-50 to-amber-50/70 border border-emerald-200 p-4 sm:p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-emerald-200/80">
+                <div>
+                  <h3 class="font-serif text-base font-bold text-kerala-emerald">Package Investment Summary</h3>
+                  <p id="pdf-price-subtext" class="text-xs text-stone-600">Inclusive of accommodations, private AC cab, sightseeing & applicable taxes</p>
+                </div>
+                <div class="text-right">
+                  <div id="pdf-total-price" class="text-2xl font-bold text-kerala-emerald">₹38,500</div>
+                  <div id="pdf-per-person" class="text-xs font-semibold text-amber-800">₹9,625 per person</div>
+                </div>
+              </div>
+
+              <div id="pdf-price-items" class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs text-stone-700">
+                <!-- Line items rendered dynamically -->
+              </div>
+            </div>
+
+            <!-- Inclusions & Exclusions Grid -->
+            <div class="print-break-inside-avoid grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="rounded-xl bg-stone-50 p-4 border border-stone-200/80">
+                <div class="flex items-center justify-between mb-2">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-kerala-emerald">✓ Package Inclusions</h4>
+                </div>
+                <ul id="pdf-inclusions-list" contenteditable="true" onblur="syncListFromDOM('inclusions', this)" class="text-xs text-stone-700 space-y-1.5 list-disc list-inside outline-none focus:bg-white rounded p-1">
+                  <!-- Populated dynamically -->
+                </ul>
+              </div>
+
+              <div class="rounded-xl bg-stone-50 p-4 border border-stone-200/80">
+                <div class="flex items-center justify-between mb-2">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-rose-700">✕ Package Exclusions</h4>
+                </div>
+                <ul id="pdf-exclusions-list" contenteditable="true" onblur="syncListFromDOM('exclusions', this)" class="text-xs text-stone-700 space-y-1.5 list-disc list-inside outline-none focus:bg-white rounded p-1">
+                  <!-- Populated dynamically -->
+                </ul>
+              </div>
+            </div>
+
+            <!-- Additional Information & Special Notes Section -->
+            <div id="pdf-notes-section" class="print-break-inside-avoid rounded-xl bg-amber-50/80 border border-amber-300/70 p-4">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-amber-900 mb-1.5 flex items-center gap-1.5">
+                <span>📌</span> Additional Information & Booking Notes
+              </h4>
+              <div id="pdf-additional-notes" contenteditable="true" onblur="syncEditableField('additionalNotes', this.innerText)" class="text-xs text-stone-700 leading-relaxed whitespace-pre-line outline-none focus:bg-white/80 rounded p-1">
+                • Standard hotel check-in is 12:00 PM / 02:00 PM and check-out is 11:00 AM.
+• Houseboat check-in at Alleppey is 12:00 Noon and check-out is 09:00 AM next morning (AC operates from 9:00 PM to 6:00 AM in Deluxe category).
+• Please carry valid government photo ID proofs for all guests during check-in.
+              </div>
+            </div>
+
+            <!-- Footer Contact Bar -->
+            <div class="print-break-inside-avoid pt-4 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-500">
+              <div>
+                <span class="font-bold text-kerala-emerald">SPTL India Holidays</span> • Kochi | Munnar | Alleppey | Trivandrum
+              </div>
+              <div id="pdf-footer-contact" contenteditable="true" onblur="syncEditableField('footerContact', this.innerText)" class="outline-none focus:bg-stone-100 rounded px-1">
+                📞 +91 98470 00000 • ✉️ bookings@sptlindiaholidays.com
+              </div>
+            </div>
+
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. APPLICATION STATE & DEFAULT DATA
+    // =========================================================================
+    const CAB_RATES = {
+      dzire_alleppey: { label: 'Swift Dzire AC (Through Alleppey)', price: 10000 },
+      dzire_varkala: { label: 'Swift Dzire AC (Up to Varkala)', price: 13000 },
+      dzire_trivandrum: { label: 'Swift Dzire AC (Up to Kollam/Trivandrum)', price: 17000 },
+      ertiga_alleppey: { label: 'Maruti Ertiga AC (Through Alleppey)', price: 13000 },
+      ertiga_varkala: { label: 'Maruti Ertiga AC (Up to Varkala)', price: 16000 },
+      ertiga_trivandrum: { label: 'Maruti Ertiga AC (Up to Kollam/Trivandrum)', price: 20000 },
+      custom: { label: 'Custom Private Cab', price: 12000 }
+    };
+
+    const DESTINATION_TEMPLATES = {
+      Kochi: {
+        arrivalTitle: 'Arrival in Kochi — Queen of the Arabian Sea',
+        arrivalDesc: 'Meet & greet at Cochin International Airport / Railway Station by our SPTL representative. Transfer to hotel, check-in, and enjoy afternoon sightseeing covering Fort Kochi, Chinese Fishing Nets, St. Francis Church, and Marine Drive.',
+        stayTitle: 'Kochi Heritage & Cultural Exploration',
+        stayDesc: 'After breakfast, explore Mattancherry Dutch Palace, Jewish Synagogue, and local spice markets. Evening optional Kathakali cultural show.'
+      },
+      Munnar: {
+        arrivalTitle: 'Scenic Drive to Munnar — Misty Tea Gardens',
+        arrivalDesc: 'After breakfast, proceed to Munnar enjoying Cheeyappara and Valara Waterfalls en route along with lush cardamom & tea plantations. Check in to your hill resort and relax.',
+        stayTitle: 'Munnar Full-Day Sightseeing Tour',
+        stayDesc: 'Visit Eravikulam National Park (Rajamalai), Tea Museum, Mattupetty Dam, Echo Point, and Kundala Lake surrounded by rolling emerald hills.'
+      },
+      Thekkady: {
+        arrivalTitle: 'Munnar to Thekkady — Periyar Wildlife & Spices',
+        arrivalDesc: 'Drive through scenic winding ghats to Thekkady. Check in to your hotel, followed by an aromatic spice plantation tour and optional Periyar Lake boat cruise or Kalaripayattu martial arts show.',
+        stayTitle: 'Thekkady Jungle & Spice Experience',
+        stayDesc: 'Morning bamboo rafting or border hiking at Periyar Tiger Reserve, followed by leisure shopping for fresh Kerala spices.'
+      },
+      Alleppey: {
+        arrivalTitle: 'Alleppey Backwaters — Traditional Kettuvallam Houseboat',
+        arrivalDesc: 'Proceed to Alleppey and board your private Kerala Houseboat at 12:00 Noon. Cruise through serene palm-fringed canals, paddy fields, and village backwaters with freshly prepared Kerala meals on board.',
+        stayTitle: 'Alleppey Backwater & Village Stay',
+        stayDesc: 'Enjoy a tranquil morning canoe ride through narrow canals, visit local coir villages, and unwind by the Vembanad Lake.'
+      },
+      Varkala: {
+        arrivalTitle: 'Alleppey to Varkala — Red Cliffs & Arabian Sea',
+        arrivalDesc: 'Travel south to the coastal haven of Varkala. Check in near the iconic North Cliff, visit Janardanaswamy Temple, and witness a golden sunset overlooking Papanasam Beach.',
+        stayTitle: 'Varkala Beach & Cliff Leisure Day',
+        stayDesc: 'Relax on Varkala’s pristine beaches, try surfing or Ayurvedic rejuvenation therapies, and enjoy cliff-side cafes.'
+      },
+      Kollam: {
+        arrivalTitle: 'Kollam — Ashtamudi Lake & Munroe Island',
+        arrivalDesc: 'Arrive in Kollam, gateway to the southern backwaters. Enjoy a peaceful country boat ride through the mangrove arches of Munroe Island and Ashtamudi Lake.',
+        stayTitle: 'Kollam Backwaters & Jatayu Earth’s Center',
+        stayDesc: 'Visit Jatayu Earth’s Center in Chadayamangalam to see the world’s largest bird sculpture and enjoy cable car panoramic views.'
+      },
+      Trivandrum: {
+        arrivalTitle: 'Trivandrum — Royal Heritage & Kovalam Beach',
+        arrivalDesc: 'Drive to Thiruvananthapuram. Visit the historic Sree Padmanabhaswamy Temple, Napier Museum, and spend the evening relaxing at Kovalam Lighthouse Beach.',
+        stayTitle: 'Trivandrum & Kanyakumari Day Excursion',
+        stayDesc: 'Optional full-day excursion to Kanyakumari covering Vivekananda Rock Memorial and Padmanabhapuram Palace, returning to Kovalam/Trivandrum.'
+      }
+    };
+
+    let state = {
+      guestName: 'Mr. Sharma & Family',
+      travelDates: '15 Dec – 20 Dec 2026',
+      paxCount: 4,
+      roomCount: 2,
+      extraPerson: 0,
+      destinations: [
+        { id: 'kochi', name: 'Kochi', nights: 1, isHouseboat: false },
+        { id: 'munnar', name: 'Munnar', nights: 2, isHouseboat: false },
+        { id: 'thekkady', name: 'Thekkady', nights: 1, isHouseboat: false },
+        { id: 'alleppey', name: 'Alleppey (Houseboat)', nights: 1, isHouseboat: true },
+        { id: 'varkala', name: 'Varkala', nights: 0, isHouseboat: false },
+        { id: 'kollam', name: 'Kollam', nights: 0, isHouseboat: false },
+        { id: 'trivandrum', name: 'Trivandrum', nights: 0, isHouseboat: false }
+      ],
+      rates: {
+        hotel: 2400,
+        houseboat: 5500,
+        extraPerson: 750
+      },
+      cabTier: 'dzire_alleppey',
+      customCabAmount: 12000,
+      sightseeingCost: 0,
+      markupValue: 2500,
+      markupType: 'fixed',
+      addons: [
+        // Example: { id: 'a1', title: 'Welcome Fruit Basket', amount: 500 }
+      ],
+      itinerary: {
+        packageTitle: 'Enchanting Kerala: Hills, Spice & Backwaters',
+        packageSubtitle: 'Prepared exclusively for Mr. Sharma & Family • 15 Dec – 20 Dec 2026',
+        bannerUrl: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=1200&q=80',
+        days: [],
+        inclusions: [
+          'Accommodation in well-appointed 3★/4★ hotels on twin/double sharing basis',
+          'Daily buffet breakfast at all hotels',
+          'All meals (Lunch, Evening Tea/Snacks, Dinner & Breakfast) on Alleppey Houseboat',
+          'Dedicated AC private cab for all transfers & sightseeing as per itinerary',
+          'Driver allowance, toll, parking, fuel & interstate permit charges'
+        ],
+        exclusions: [
+          'Airfare / Train tickets to and from Kerala',
+          'Entry tickets at monuments, national parks, boating & cultural shows',
+          'Lunch & dinner at hotels (except on Houseboat)',
+          'Personal expenses, tips, laundry & travel insurance'
+        ],
+        additionalNotes: '• Standard hotel check-in is 12:00 PM / 02:00 PM and check-out is 11:00 AM.\n• Houseboat check-in at Alleppey is 12:00 Noon and check-out is 09:00 AM next morning (AC operates 9:00 PM – 6:00 AM in Deluxe category).\n• Please carry valid government photo ID proofs for all guests during check-in.',
+        footerContact: '📞 +91 98470 00000 • ✉️ bookings@sptlindiaholidays.com',
+        customManualDays: false
+      }
+    };
+
+    // =========================================================================
+    // 2. THEME & MOBILE TAB HANDLING
+    // =========================================================================
+    function initTheme() {
+      const savedTheme = localStorage.getItem('calquick_theme');
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleTheme() {
+      const htmlEl = document.documentElement;
+      const isDark = htmlEl.classList.toggle('dark');
+      localStorage.setItem('calquick_theme', isDark ? 'dark' : 'light');
+    }
+
+    function switchMobileTab(tab) {
+      const panels = {
+        calc: document.getElementById('panel-calc'),
+        ai: document.getElementById('panel-ai'),
+        pdf: document.getElementById('panel-pdf')
+      };
+      const buttons = {
+        calc: document.getElementById('tab-btn-calc'),
+        ai: document.getElementById('tab-btn-ai'),
+        pdf: document.getElementById('tab-btn-pdf')
+      };
+
+      Object.keys(panels).forEach(key => {
+        if (key === tab) {
+          panels[key].classList.remove('hidden');
+          if (key === 'ai') panels[key].classList.add('flex');
+          buttons[key].className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-stone-700 text-kerala-emerald dark:text-emerald-300 shadow-sm transition flex items-center justify-center gap-1';
+        } else {
+          panels[key].classList.add('hidden');
+          if (key === 'ai') panels[key].classList.remove('flex');
+          buttons[key].className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 dark:text-stone-300 transition flex items-center justify-center gap-1';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 3. CALCULATOR & ITINERARY GENERATION ENGINE
+    // =========================================================================
+    function rebuildItineraryDaysFromDestinations(force = false) {
+      if (state.itinerary.customManualDays && !force) return;
+
+      const activeStops = state.destinations.filter(d => d.nights > 0);
+      const generatedDays = [];
+      let dayCounter = 1;
+
+      if (activeStops.length === 0) {
+        generatedDays.push({
+          day: 1,
+          title: 'Kerala Arrival & Departure',
+          description: 'Select at least 1 night in any Kerala destination on the calculator to generate a multi-day itinerary.'
+        });
+      } else {
+        activeStops.forEach((stop, stopIndex) => {
+          const cleanName = stop.name.replace(' (Houseboat)', '');
+          const tpl = DESTINATION_TEMPLATES[cleanName] || {
+            arrivalTitle: `Arrival & Sightseeing in ${cleanName}`,
+            arrivalDesc: `Transfer to ${cleanName}, check in to hotel, and explore local attractions.`,
+            stayTitle: `Exploring ${cleanName}`,
+            stayDesc: `Full-day sightseeing and leisure experiences in ${cleanName}.`
+          };
+
+          for (let n = 0; n < stop.nights; n++) {
+            const isFirstNightAtStop = n === 0;
+            generatedDays.push({
+              day: dayCounter,
+              title: isFirstNightAtStop ? tpl.arrivalTitle : tpl.stayTitle,
+              description: isFirstNightAtStop ? tpl.arrivalDesc : tpl.stayDesc
+            });
+            dayCounter++;
+          }
+        });
+
+        // Final Departure Day (Total Nights + 1 Day)
+        const lastStopName = activeStops[activeStops.length - 1].name.replace(' (Houseboat)', '');
+        generatedDays.push({
+          day: dayCounter,
+          title: `Departure from ${lastStopName} — Sweet Memories of Kerala`,
+          description: `After a hearty breakfast, check out from the hotel. Depending on your flight/train schedule, enjoy last-minute souvenir shopping before our driver drops you at Cochin / Trivandrum Airport or Railway Station.`
+        });
+      }
+
+      state.itinerary.days = generatedDays;
+    }
+
+    function calculateTotals() {
+      const totalNights = state.destinations.reduce((sum, d) => sum + d.nights, 0);
+      const totalDays = totalNights + 1;
+
+      let hotelNights = 0;
+      let houseboatNights = 0;
+      state.destinations.forEach(d => {
+        if (d.isHouseboat) houseboatNights += d.nights;
+        else hotelNights += d.nights;
+      });
+
+      const hotelCost = hotelNights * state.rates.hotel * state.roomCount;
+      const houseboatCost = houseboatNights * state.rates.houseboat * state.roomCount;
+      const extraPersonCost = totalNights * state.rates.extraPerson * state.extraPerson;
+
+      const cabObj = CAB_RATES[state.cabTier] || CAB_RATES.dzire_alleppey;
+      const cabCost = state.cabTier === 'custom' ? Number(state.customCabAmount || 0) : cabObj.price;
+      const sightseeingCost = Number(state.sightseeingCost || 0);
+      const addonsTotal = state.addons.reduce((sum, a) => sum + Number(a.amount || 0), 0);
+
+      const baseSubtotal = hotelCost + houseboatCost + extraPersonCost + cabCost + sightseeingCost + addonsTotal;
+      const markupAmount = state.markupType === 'percent'
+        ? Math.round((baseSubtotal * Number(state.markupValue || 0)) / 100)
+        : Number(state.markupValue || 0);
+
+      const grandTotal = Math.max(0, baseSubtotal + markupAmount);
+      const perPerson = state.paxCount > 0 ? Math.round(grandTotal / state.paxCount) : grandTotal;
+
+      return {
+        totalNights,
+        totalDays,
+        hotelNights,
+        houseboatNights,
+        hotelCost,
+        houseboatCost,
+        extraPersonCost,
+        cabCost,
+        cabLabel: cabObj.label,
+        sightseeingCost,
+        addonsTotal,
+        markupAmount,
+        grandTotal,
+        perPerson
+      };
+    }
+
+    function formatINR(num) {
+      const sign = num < 0 ? '-' : '';
+      return sign + '₹' + Math.abs(Math.round(num)).toLocaleString('en-IN');
+    }
+
+    // =========================================================================
+    // 4. UI RENDERING FUNCTIONS
+    // =========================================================================
+    function renderDestinationsList() {
+      const container = document.getElementById('destinations-list');
+      container.innerHTML = state.destinations.map((dest, idx) => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200/80 dark:border-stone-700/80">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="flex flex-col">
+              <button onclick="moveDestination(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="text-[10px] leading-none text-stone-400 hover:text-kerala-emerald disabled:opacity-25">▲</button>
+              <button onclick="moveDestination(${idx}, 1)" ${idx === state.destinations.length - 1 ? 'disabled' : ''} class="text-[10px] leading-none text-stone-400 hover:text-kerala-emerald disabled:opacity-25 mt-0.5">▼</button>
+            </div>
+            <span class="text-xs font-semibold truncate ${dest.nights > 0 ? 'text-stone-900 dark:text-stone-100' : 'text-stone-400 dark:text-stone-500'}">
+              ${dest.name}
+            </span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="changeNights(${idx}, -1)" class="w-7 h-7 rounded-lg bg-white dark:bg-stone-700 hover:bg-stone-100 border border-stone-200 dark:border-stone-600 text-sm font-bold flex items-center justify-center transition">−</button>
+            <span class="w-6 text-center text-xs font-bold ${dest.nights > 0 ? 'text-kerala-emerald dark:text-emerald-400' : 'text-stone-400'}">${dest.nights}N</span>
+            <button onclick="changeNights(${idx}, 1)" class="w-7 h-7 rounded-lg bg-kerala-emerald hover:bg-emerald-800 text-white text-sm font-bold flex items-center justify-center transition">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAddonsList() {
+      const container = document.getElementById('addons-list');
+      if (state.addons.length === 0) {
+        container.innerHTML = `<p class="text-[11px] text-stone-400 italic">No custom add-ons or discounts yet. Add one or ask the AI assistant.</p>`;
+        return;
+      }
+
+      container.innerHTML = state.addons.map((addon, idx) => `
+        <div class="flex items-center gap-2">
+          <input type="text" value="${escapeHtml(addon.title)}" oninput="updateAddon(${idx}, 'title', this.value)" placeholder="Description" class="flex-1 px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs" />
+          <input type="number" value="${addon.amount}" oninput="updateAddon(${idx}, 'amount', this.value)" placeholder="₹" class="w-24 px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-semibold text-right" />
+          <button onclick="removeAddon(${idx})" class="p-1.5 text-stone-400 hover:text-rose-500 transition" title="Remove">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function renderPDFPreview(totals) {
+      // Duration & Header Metadata
+      const durationStr = `${totals.totalNights} Night${totals.totalNights === 1 ? '' : 's'} / ${totals.totalDays} Day${totals.totalDays === 1 ? '' : 's'}`;
+      document.getElementById('duration-badge').innerText = durationStr;
+      document.getElementById('pdf-duration-pill').innerText = durationStr;
+
+      document.getElementById('pdf-package-title').innerText = state.itinerary.packageTitle;
+      const autoSubtitle = `Prepared exclusively for ${state.guestName} • ${state.travelDates}`;
+      if (state.itinerary.packageSubtitle.startsWith('Prepared exclusively for')) {
+        state.itinerary.packageSubtitle = autoSubtitle;
+      }
+      document.getElementById('pdf-package-subtitle').innerText = state.itinerary.packageSubtitle;
+      document.getElementById('pdf-banner-img').src = state.itinerary.bannerUrl;
+
+      document.getElementById('pdf-meta-guest').innerText = state.guestName;
+      document.getElementById('pdf-meta-dates').innerText = state.travelDates;
+      document.getElementById('pdf-meta-pax').innerText = `${state.paxCount} Pax • ${state.roomCount} Room${state.roomCount > 1 ? 's' : ''}${state.extraPerson > 0 ? ` + ${state.extraPerson} Ext` : ''}`;
+      document.getElementById('pdf-meta-cab').innerText = totals.cabLabel.split('(')[0].trim();
+
+      // Day-by-Day Cards
+      const daysContainer = document.getElementById('pdf-itinerary-days');
+      daysContainer.innerHTML = state.itinerary.days.map((d, idx) => `
+        <div class="print-break-inside-avoid group relative rounded-xl border border-stone-200/90 bg-stone-50/50 hover:bg-amber-50/30 p-3.5 transition">
+          <div class="flex items-start gap-3">
+            <div class="w-12 shrink-0 rounded-lg bg-kerala-emerald text-amber-300 text-center py-1.5 shadow-sm">
+              <div class="text-[9px] uppercase tracking-wider font-semibold text-emerald-100">Day</div>
+              <div class="text-sm font-bold leading-none mt-0.5">${String(d.day).padStart(2, '0')}</div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h4 contenteditable="true" onblur="updateDayField(${idx}, 'title', this.innerText)" class="text-sm font-bold text-stone-900 outline-none focus:bg-white rounded px-1 -mx-1">${escapeHtml(d.title)}</h4>
+              <p contenteditable="true" onblur="updateDayField(${idx}, 'description', this.innerText)" class="text-xs text-stone-600 mt-1 leading-relaxed outline-none focus:bg-white rounded px-1 -mx-1">${escapeHtml(d.description)}</p>
+            </div>
+            <button onclick="removeDay(${idx})" title="Remove Day" class="no-print opacity-0 group-hover:opacity-100 text-stone-400 hover:text-rose-600 text-xs px-1.5 py-0.5 transition">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      // Price Summary Box (Both Calculator & PDF)
+      document.getElementById('total-package-price').innerText = formatINR(totals.grandTotal);
+      document.getElementById('per-person-price').innerText = `${formatINR(totals.perPerson)} / person`;
+      document.getElementById('summary-duration-sub').innerText = `${durationStr} • ${state.roomCount} Room(s) • ${state.paxCount} Pax`;
+
+      document.getElementById('pdf-total-price').innerText = formatINR(totals.grandTotal);
+      document.getElementById('pdf-per-person').innerText = `${formatINR(totals.perPerson)} per person (${state.paxCount} Guests)`;
+
+      const breakdownLines = [];
+      if (totals.hotelNights > 0) {
+        breakdownLines.push({ label: `Hotel Stay (${totals.hotelNights}N × ${state.roomCount} Rm)`, val: formatINR(totals.hotelCost) });
+      }
+      if (totals.houseboatNights > 0) {
+        breakdownLines.push({ label: `Alleppey Houseboat (${totals.houseboatNights}N × ${state.roomCount} Boat/Rm)`, val: formatINR(totals.houseboatCost) });
+      }
+      if (totals.extraPersonCost > 0) {
+        breakdownLines.push({ label: `Extra Person (${state.extraPerson} Pax × ${totals.totalNights}N)`, val: formatINR(totals.extraPersonCost) });
+      }
+      breakdownLines.push({ label: `Private Cab & Transfers`, val: formatINR(totals.cabCost) });
+      if (totals.sightseeingCost > 0) {
+        breakdownLines.push({ label: `Sightseeing & Activity Tickets`, val: formatINR(totals.sightseeingCost) });
+      }
+      state.addons.forEach(a => {
+        breakdownLines.push({ label: a.title || 'Custom Item', val: formatINR(a.amount) });
+      });
+
+      document.getElementById('cost-breakdown-mini').innerHTML = [
+        ...breakdownLines,
+        { label: `Agency Service & Markup`, val: formatINR(totals.markupAmount) }
+      ].map(item => `
+        <div class="flex justify-between">
+          <span>${escapeHtml(item.label)}</span>
+          <span class="font-semibold">${item.val}</span>
+        </div>
+      `).join('');
+
+      // In PDF price summary, blend markup proportionally into accommodation/package rate for client presentation
+      const pdfLines = [...breakdownLines];
+      if (totals.markupAmount > 0 && pdfLines.length > 0) {
+        // Show client-friendly line items without exposing raw internal markup label
+        pdfLines[0].val = formatINR(
+          (totals.hotelNights > 0 ? totals.hotelCost : (totals.houseboatNights > 0 ? totals.houseboatCost : totals.cabCost)) + totals.markupAmount
+        );
+      }
+
+      document.getElementById('pdf-price-items').innerHTML = pdfLines.map(item => `
+        <div class="flex items-center justify-between py-1 border-b border-emerald-200/50">
+          <span class="text-stone-600">${escapeHtml(item.label)}</span>
+          <span class="font-bold text-stone-800">${item.val}</span>
+        </div>
+      `).join('');
+
+      // Inclusions & Exclusions
+      document.getElementById('pdf-inclusions-list').innerHTML = state.itinerary.inclusions
+        .map(item => `<li>${escapeHtml(item)}</li>`).join('');
+      document.getElementById('pdf-exclusions-list').innerHTML = state.itinerary.exclusions
+        .map(item => `<li>${escapeHtml(item)}</li>`).join('');
+
+      // Additional Notes & Footer
+      document.getElementById('pdf-additional-notes').innerText = state.itinerary.additionalNotes;
+      document.getElementById('pdf-footer-contact').innerText = state.itinerary.footerContact;
+    }
+
+    function updateStateAndRender() {
+      state.guestName = document.getElementById('guest-name').value || 'Valued Guest';
+      state.travelDates = document.getElementById('travel-dates').value || 'Flexible Dates';
+      state.paxCount = Math.max(1, parseInt(document.getElementById('pax-count').value) || 1);
+      state.roomCount = Math.max(1, parseInt(document.getElementById('room-count').value) || 1);
+      state.extraPerson = Math.max(0, parseInt(document.getElementById('extra-person').value) || 0);
+
+      state.rates.hotel = Math.max(0, parseFloat(document.getElementById('rate-hotel').value) || 0);
+      state.rates.houseboat = Math.max(0, parseFloat(document.getElementById('rate-houseboat').value) || 0);
+      state.rates.extraPerson = Math.max(0, parseFloat(document.getElementById('rate-extra').value) || 0);
+
+      state.cabTier = document.getElementById('cab-tier').value;
+      state.customCabAmount = Math.max(0, parseFloat(document.getElementById('custom-cab-amount').value) || 0);
+      state.sightseeingCost = Math.max(0, parseFloat(document.getElementById('sightseeing-cost').value) || 0);
+      state.markupValue = Math.max(0, parseFloat(document.getElementById('markup-value').value) || 0);
+      state.markupType = document.getElementById('markup-type').value;
+
+      renderDestinationsList();
+      renderAddonsList();
+      const totals = calculateTotals();
+      renderPDFPreview(totals);
+    }
+
+    // =========================================================================
+    // 5. INTERACTIVE CALCULATOR & PDF DIRECT EDIT HANDLERS
+    // =========================================================================
+    function changeNights(index, delta) {
+      const next = Math.max(0, state.destinations[index].nights + delta);
+      state.destinations[index].nights = next;
+      state.itinerary.customManualDays = false;
+      rebuildItineraryDaysFromDestinations(true);
+      updateStateAndRender();
+    }
+
+    function moveDestination(index, direction) {
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= state.destinations.length) return;
+      const temp = state.destinations[index];
+      state.destinations[index] = state.destinations[targetIndex];
+      state.destinations[targetIndex] = temp;
+      state.itinerary.customManualDays = false;
+      rebuildItineraryDaysFromDestinations(true);
+      updateStateAndRender();
+    }
+
+    function handleCabTierChange() {
+      const tier = document.getElementById('cab-tier').value;
+      const wrapper = document.getElementById('custom-cab-wrapper');
+      if (tier === 'custom') {
+        wrapper.classList.remove('hidden');
+      } else {
+        wrapper.classList.add('hidden');
+      }
+      updateStateAndRender();
+    }
+
+    function addManualAddon() {
+      state.addons.push({ id: 'addon_' + Date.now(), title: 'Special Inclusion', amount: 1000 });
+      updateStateAndRender();
+    }
+
+    function updateAddon(index, field, value) {
+      if (field === 'amount') {
+        state.addons[index].amount = parseFloat(value) || 0;
+      } else {
+        state.addons[index].title = value;
+      }
+      const totals = calculateTotals();
+      renderPDFPreview(totals);
+    }
+
+    function removeAddon(index) {
+      state.addons.splice(index, 1);
+      updateStateAndRender();
+    }
+
+    function syncEditableField(field, value) {
+      state.itinerary[field] = value.trim();
+    }
+
+    function syncListFromDOM(listKey, ulElement) {
+      const items = Array.from(ulElement.querySelectorAll('li'))
+        .map(li => li.innerText.trim())
+        .filter(Boolean);
+      if (items.length > 0) {
+        state.itinerary[listKey] = items;
+      }
+    }
+
+    function updateDayField(dayIdx, field, value) {
+      if (state.itinerary.days[dayIdx]) {
+        state.itinerary.days[dayIdx][field] = value.trim();
+        state.itinerary.customManualDays = true;
+      }
+    }
+
+    function addCustomDay() {
+      const nextDayNum = state.itinerary.days.length + 1;
+      state.itinerary.days.push({
+        day: nextDayNum,
+        title: `Day ${nextDayNum} — Leisure & Local Exploration`,
+        description: 'Enjoy a relaxed morning breakfast followed by optional sightseeing and shopping.'
+      });
+      state.itinerary.customManualDays = true;
+      renderPDFPreview(calculateTotals());
+    }
+
+    function removeDay(dayIdx) {
+      state.itinerary.days.splice(dayIdx, 1);
+      state.itinerary.days.forEach((d, i) => d.day = i + 1);
+      state.itinerary.customManualDays = true;
+      renderPDFPreview(calculateTotals());
+    }
+
+    function handleBannerUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        state.itinerary.bannerUrl = e.target.result;
+        document.getElementById('pdf-banner-img').src = e.target.result;
+        showToast('Banner image updated in PDF preview!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function promptBannerUrl() {
+      // Inline non-blocking input inside AI chat or quick prompt bar
+      const urlInput = document.getElementById('ai-chat-input');
+      urlInput.value = 'Set banner image URL to https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=1200&q=80';
+      urlInput.focus();
+      showToast('Paste your image URL in the AI box or upload a file directly.');
+    }
+
+    function copyWhatsAppQuote() {
+      const totals = calculateTotals();
+      const activeStops = state.destinations
+        .filter(d => d.nights > 0)
+        .map(d => `• ${d.name}: ${d.nights} Night${d.nights > 1 ? 's' : ''}`)
+        .join('\n');
+
+      const quoteText = `*🌴 SPTL INDIA HOLIDAYS — KERALA TOUR QUOTE 🌴*\n\n` +
+        `*Guest:* ${state.guestName}\n` +
+        `*Dates:* ${state.travelDates}\n` +
+        `*Duration:* ${totals.totalNights} Nights / ${totals.totalDays} Days\n` +
+        `*Group:* ${state.paxCount} Adults • ${state.roomCount} Room(s)\n\n` +
+        `*📍 Stay Itinerary:*\n${activeStops}\n\n` +
+        `*🚕 Transport:* ${totals.cabLabel}\n` +
+        `*💰 Total Package Cost:* *${formatINR(totals.grandTotal)}* (${formatINR(totals.perPerson)} / person)\n\n` +
+        `_Includes hotels, daily breakfast, houseboat all meals, private AC cab, tolls & parking._`;
+
+      const tempArea = document.createElement('textarea');
+      tempArea.value = quoteText;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('WhatsApp quote copied to clipboard!');
+      } catch (err) {
+        showToast('Could not copy automatically. Please try again.');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    function printPDF() {
+      showToast('Preparing clean print-ready PDF...');
+      setTimeout(() => {
+        window.print();
+      }, 250);
+    }
+
+    function resetAll() {
+      state.guestName = 'Mr. Sharma & Family';
+      state.travelDates = '15 Dec – 20 Dec 2026';
+      state.paxCount = 4;
+      state.roomCount = 2;
+      state.extraPerson = 0;
+      state.destinations = [
+        { id: 'kochi', name: 'Kochi', nights: 1, isHouseboat: false },
+        { id: 'munnar', name: 'Munnar', nights: 2, isHouseboat: false },
+        { id: 'thekkady', name: 'Thekkady', nights: 1, isHouseboat: false },
+        { id: 'alleppey', name: 'Alleppey (Houseboat)', nights: 1, isHouseboat: true },
+        { id: 'varkala', name: 'Varkala', nights: 0, isHouseboat: false },
+        { id: 'kollam', name: 'Kollam', nights: 0, isHouseboat: false },
+        { id: 'trivandrum', name: 'Trivandrum', nights: 0, isHouseboat: false }
+      ];
+      state.rates = { hotel: 2400, houseboat: 5500, extraPerson: 750 };
+      state.cabTier = 'dzire_alleppey';
+      state.sightseeingCost = 0;
+      state.markupValue = 2500;
+      state.markupType = 'fixed';
+      state.addons = [];
+      state.itinerary.customManualDays = false;
+      state.itinerary.packageTitle = 'Enchanting Kerala: Hills, Spice & Backwaters';
+      state.itinerary.packageSubtitle = 'Prepared exclusively for Mr. Sharma & Family • 15 Dec – 20 Dec 2026';
+      state.itinerary.additionalNotes = '• Standard hotel check-in is 12:00 PM / 02:00 PM and check-out is 11:00 AM.\n• Houseboat check-in at Alleppey is 12:00 Noon and check-out is 09:00 AM next morning (AC operates 9:00 PM – 6:00 AM in Deluxe category).\n• Please carry valid government photo ID proofs for all guests during check-in.';
+
+      document.getElementById('guest-name').value = state.guestName;
+      document.getElementById('travel-dates').value = state.travelDates;
+      document.getElementById('pax-count').value = state.paxCount;
+      document.getElementById('room-count').value = state.roomCount;
+      document.getElementById('extra-person').value = state.extraPerson;
+      document.getElementById('rate-hotel').value = state.rates.hotel;
+      document.getElementById('rate-houseboat').value = state.rates.houseboat;
+      document.getElementById('rate-extra').value = state.rates.extraPerson;
+      document.getElementById('cab-tier').value = state.cabTier;
+      document.getElementById('sightseeing-cost').value = state.sightseeingCost;
+      document.getElementById('markup-value').value = state.markupValue;
+      document.getElementById('markup-type').value = state.markupType;
+
+      rebuildItineraryDaysFromDestinations(true);
+      updateStateAndRender();
+      showToast('Calculator and itinerary reset to defaults.');
+    }
+
+    // =========================================================================
+    // 6. GEMINI AI ASSISTANT FOR NATURAL-LANGUAGE PDF & QUOTE EDITS
+    // =========================================================================
+    function handleChatKeydown(event) {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        handleAIChatSubmit(event);
+      }
+    }
+
+    function sendQuickPrompt(text) {
+      document.getElementById('ai-chat-input').value = text;
+      handleAIChatSubmit(new Event('submit'));
+    }
+
+    function appendChatMessage(role, htmlText) {
+      const chatFeed = document.getElementById('ai-chat-messages');
+      const wrapper = document.createElement('div');
+      if (role === 'user') {
+        wrapper.className = 'ml-6 bg-kerala-emerald text-white rounded-2xl rounded-tr-sm p-3 shadow-sm leading-relaxed';
+      } else {
+        wrapper.className = 'mr-3 bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-200 rounded-2xl rounded-tl-sm p-3 leading-relaxed';
+      }
+      wrapper.innerHTML = htmlText;
+      chatFeed.appendChild(wrapper);
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+      return wrapper;
+    }
+
+    async function fetchWithBackoff(url, options, retries = 3, delay = 1000) {
+      for (let i = 0; i < retries; i++) {
+        try {
+          const response = await fetch(url, options);
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          return await response.json();
+        } catch (err) {
+          if (i === retries - 1) throw err;
+          await new Promise(res => setTimeout(res, delay * Math.pow(2, i)));
+        }
+      }
+    }
+
+    async function handleAIChatSubmit(event) {
+      event.preventDefault();
+      const inputEl = document.getElementById('ai-chat-input');
+      const sendBtn = document.getElementById('ai-send-btn');
+      const userPrompt = inputEl.value.trim();
+      if (!userPrompt) return;
+
+      inputEl.value = '';
+      appendChatMessage('user', escapeHtml(userPrompt));
+
+      const loadingBubble = appendChatMessage(
+        'assistant',
+        `<div class="flex items-center gap-2 text-kerala-emerald dark:text-emerald-400 font-medium">
+          <span class="w-2 h-2 rounded-full bg-current animate-bounce"></span>
+          <span class="w-2 h-2 rounded-full bg-current animate-bounce" style="animation-delay:0.15s"></span>
+          <span class="w-2 h-2 rounded-full bg-current animate-bounce" style="animation-delay:0.3s"></span>
+          <span>Updating itinerary & PDF...</span>
+        </div>`
+      );
+      sendBtn.disabled = true;
+
+      try {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const currentSnapshot = {
+          guestName: state.guestName,
+          travelDates: state.travelDates,
+          paxCount: state.paxCount,
+          roomCount: state.roomCount,
+          addons: state.addons,
+          itinerary: {
+            packageTitle: state.itinerary.packageTitle,
+            packageSubtitle: state.itinerary.packageSubtitle,
+            days: state.itinerary.days,
+            inclusions: state.itinerary.inclusions,
+            exclusions: state.itinerary.exclusions,
+            additionalNotes: state.itinerary.additionalNotes,
+            footerContact: state.itinerary.footerContact
+          }
+        };
+
+        const systemInstruction = `You are the AI Itinerary & PDF Editor for SPTL India Holidays (Kerala Tour Packages).
+Your job is to interpret the user's natural-language instructions and return a structured JSON object with the exact edits to apply to the live tour package and PDF itinerary.
+Rules:
+1. Only populate fields that need to be changed or updated based on the user's request.
+2. If the user asks to add a fee, charge, candlelight dinner, cake, jeep safari, etc., add an item to 'newAddons' with a positive 'amount'.
+3. If the user asks to give a discount or reduce the price by an amount, add an item to 'newAddons' with a negative 'amount' (e.g., -1200) and a clear title like "Special Discount".
+4. If the user asks to modify specific days or rewrite the tone of the itinerary, return the complete updated 'updatedDays' array preserving day numbers (1, 2, 3...).
+5. If the user asks to add booking terms, flight timings, child policies, or special notes, append or update 'additionalNotes' cleanly with bullet points.
+6. If the user provides an image URL for the banner, put it in 'bannerUrl'.
+7. Always provide a warm, concise 'assistantReply' summarizing what changes were applied to the PDF.`;
+
+        const payload = {
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                {
+                  text: `Current Package & Itinerary JSON:\n${JSON.stringify(currentSnapshot)}\n\nUser Instruction:\n"${userPrompt}"`
+                }
+              ]
+            }
+          ],
+          systemInstruction: {
+            parts: [{ text: systemInstruction }]
+          },
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                assistantReply: { type: 'STRING' },
+                guestName: { type: 'STRING', nullable: true },
+                travelDates: { type: 'STRING', nullable: true },
+                packageTitle: { type: 'STRING', nullable: true },
+                packageSubtitle: { type: 'STRING', nullable: true },
+                bannerUrl: { type: 'STRING', nullable: true },
+                newAddons: {
+                  type: 'ARRAY',
+                  nullable: true,
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      title: { type: 'STRING' },
+                      amount: { type: 'NUMBER' }
+                    },
+                    required: ['title', 'amount']
+                  }
+                },
+                updatedDays: {
+                  type: 'ARRAY',
+                  nullable: true,
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      day: { type: 'INTEGER' },
+                      title: { type: 'STRING' },
+                      description: { type: 'STRING' }
+                    },
+                    required: ['day', 'title', 'description']
+                  }
+                },
+                inclusions: {
+                  type: 'ARRAY',
+                  nullable: true,
+                  items: { type: 'STRING' }
+                },
+                exclusions: {
+                  type: 'ARRAY',
+                  nullable: true,
+                  items: { type: 'STRING' }
+                },
+                additionalNotes: { type: 'STRING', nullable: true },
+                footerContact: { type: 'STRING', nullable: true }
+              },
+              required: ['assistantReply']
+            }
+          }
+        };
+
+        const result = await fetchWithBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const rawJsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawJsonText) {
+          throw new Error('Empty AI response');
+        }
+
+        const updates = JSON.parse(rawJsonText);
+        applyAIUpdatesToState(updates);
+
+        loadingBubble.innerHTML = `<div class="font-semibold text-kerala-emerald dark:text-emerald-400 mb-0.5">✓ Updated PDF</div><div>${escapeHtml(updates.assistantReply)}</div>`;
+        showToast('AI edits applied to your itinerary PDF!');
+
+        // On mobile, briefly highlight PDF preview tab if user wants to inspect
+        if (window.innerWidth < 1024) {
+          const pdfTabBtn = document.getElementById('tab-btn-pdf');
+          pdfTabBtn.classList.add('ring-2', 'ring-amber-400');
+          setTimeout(() => pdfTabBtn.classList.remove('ring-2', 'ring-amber-400'), 2500);
+        }
+
+      } catch (err) {
+        loadingBubble.innerHTML = `<span class="text-rose-600 dark:text-rose-400 font-medium">Sorry, I couldn't process that edit right now. Please try rephrasing or edit the PDF text directly.</span>`;
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    function applyAIUpdatesToState(updates) {
+      if (updates.guestName) {
+        state.guestName = updates.guestName;
+        document.getElementById('guest-name').value = updates.guestName;
+      }
+      if (updates.travelDates) {
+        state.travelDates = updates.travelDates;
+        document.getElementById('travel-dates').value = updates.travelDates;
+      }
+      if (updates.packageTitle) {
+        state.itinerary.packageTitle = updates.packageTitle;
+      }
+      if (updates.packageSubtitle) {
+        state.itinerary.packageSubtitle = updates.packageSubtitle;
+      }
+      if (updates.bannerUrl) {
+        state.itinerary.bannerUrl = updates.bannerUrl;
+      }
+      if (Array.isArray(updates.newAddons) && updates.newAddons.length > 0) {
+        updates.newAddons.forEach(item => {
+          state.addons.push({
+            id: 'ai_addon_' + Date.now() + Math.random(),
+            title: item.title,
+            amount: Number(item.amount) || 0
+          });
+        });
+      }
+      if (Array.isArray(updates.updatedDays) && updates.updatedDays.length > 0) {
+        state.itinerary.days = updates.updatedDays.map((d, idx) => ({
+          day: idx + 1,
+          title: d.title,
+          description: d.description
+        }));
+        state.itinerary.customManualDays = true;
+      }
+      if (Array.isArray(updates.inclusions) && updates.inclusions.length > 0) {
+        state.itinerary.inclusions = updates.inclusions;
+      }
+      if (Array.isArray(updates.exclusions) && updates.exclusions.length > 0) {
+        state.itinerary.exclusions = updates.exclusions;
+      }
+      if (typeof updates.additionalNotes === 'string' && updates.additionalNotes.trim() !== '') {
+        state.itinerary.additionalNotes = updates.additionalNotes.trim();
+      }
+      if (typeof updates.footerContact === 'string' && updates.footerContact.trim() !== '') {
+        state.itinerary.footerContact = updates.footerContact.trim();
+      }
+
+      renderAddonsList();
+      renderPDFPreview(calculateTotals());
+    }
+
+    // =========================================================================
+    // 7. UTILITIES & INITIALIZATION
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'bg-stone-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg border border-amber-400/40 flex items-center gap-2 transition-opacity duration-300';
+      toast.innerHTML = `<span class="text-amber-400">✦</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      rebuildItineraryDaysFromDestinations(true);
+      updateStateAndRender();
+    });
+  </script>
+</body>
+</html>
